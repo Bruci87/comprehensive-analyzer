@@ -6,3 +6,6 @@ Um algorítimo cujo, passará por 5 etapas, um modelo calásico de PDI(Processo 
 RELATÓRIOS: 
 
 Relatório Silvio G. Bruciaferro: https://docs.google.com/document/d/1sXXD-3tJcDh1Ree0CvqvwFA9IUyV3rk_SevBw7aIItU/edit?usp=sharing
+
+——————————————————————<br>
+Diagramas: https://miro.com/welcomeonboard/Kzl3NGFEd3ByOXc4R3JXeHpqY3VPME44UFBneXcxRm1hOUxYdWNhd0R3NVA4NmlKYkRZUEo1clUyKzZ0NFFqY290Q1NueW81MU04VlpvRHA2T1phZXQ4SlJKaDRKTUdWWEJEbXNLWGc3ZW1sTjZvS3F5eVlYWTFYbTlsT1p6S0RQdGo1ZEV3bUdPQWRZUHQzSGl6V2NBPT0hdjE=?share_link_id=150627387250
