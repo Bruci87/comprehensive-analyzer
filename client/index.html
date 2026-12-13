@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recuperação por imagem</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-approach="deep">
+
+<header class="bar">
+  <h1>Recuperação por imagem</h1>
+  <p class="state" id="state">carregando estado da coleção</p>
+</header>
+
+<main>
+  <form class="rail" id="form">
+    <label class="slot" id="slot" for="file">
+      <img id="preview" alt="" hidden>
+      <span class="slot-hint" id="slotHint">Arraste uma imagem aqui ou clique para escolher</span>
+      <input type="file" id="file" name="image" accept="image/*" required>
+    </label>
+
+    <fieldset>
+      <legend>Abordagem</legend>
+      <label class="pick">
+        <input type="radio" name="approach" value="traditional">
+        <span>Tradicional<small>segmentação, forma, textura e cor</small></span>
+      </label>
+      <label class="pick">
+        <input type="radio" name="approach" value="deep" checked>
+        <span>Profunda<small>embedding do DINOv2</small></span>
+      </label>
+    </fieldset>
+
+    <label class="field">
+      Resultados
+      <input type="number" id="k" name="k" value="10" min="1" max="100" step="1">
+    </label>
+
+    <button type="submit" id="go">Buscar similares</button>
+    <p class="note" id="note" role="status"></p>
+  </form>
+
+  <section class="results" aria-live="polite">
+    <div class="results-head">
+      <h2 id="resultsTitle">Ranking</h2>
+      <p class="timing" id="timing"></p>
+    </div>
+    <p class="empty" id="empty">Escolha uma imagem e busque para ver o ranking.</p>
+    <ol class="grid" id="grid"></ol>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
