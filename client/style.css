@@ -1,0 +1,281 @@
+/* Instrumento, não painel: fundo neutro para não distorcer o julgamento de cor das
+   imagens recuperadas; o acento diz qual abordagem produziu o ranking. */
+
+:root {
+  --ground: #22262b;
+  --panel: #2c3137;
+  --panel-high: #343a41;
+  --line: #3e444c;
+  --ink: #e6e8ea;
+  --ink-dim: #99a0a8;
+  --accent: #4fa8b8;
+  --radius: 2px;
+  --rail: 19rem;
+  --sans: ui-sans-serif, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+body[data-approach="traditional"] { --accent: #c8922f; }
+body[data-approach="deep"] { --accent: #4fa8b8; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 0.9375rem/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Faixa de estado: fina, informativa, sem ornamento. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  padding: 1.1rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.bar h1 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.state {
+  margin: 0;
+  color: var(--ink-dim);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+main {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+  padding: 1.75rem 1.5rem 3rem;
+  max-width: 94rem;
+}
+
+/* --- controles ----------------------------------------------------------- */
+
+.rail {
+  position: sticky;
+  top: 1.75rem;
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* O slot da consulta é o elemento ousado da página: grande, vazio, pedindo imagem. */
+.slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 1rem;
+  background: var(--ground);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.slot:hover,
+.slot:focus-within,
+.slot.dragging {
+  border-color: var(--accent);
+  background: var(--panel-high);
+}
+
+.slot:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius);
+}
+
+.slot-hint {
+  color: var(--ink-dim);
+  font-size: 0.8125rem;
+  max-width: 14rem;
+}
+
+.slot input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0 0 0.5rem;
+  color: var(--ink-dim);
+  font-size: 0.75rem;
+}
+
+.pick {
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.pick:hover { background: var(--panel-high); }
+
+.pick input { margin: 0.3rem 0 0; accent-color: var(--accent); }
+
+.pick:has(input:checked) {
+  background: var(--panel-high);
+  border-color: var(--accent);
+}
+
+.pick span { display: grid; line-height: 1.35; }
+
+.pick small { color: var(--ink-dim); font-size: 0.75rem; }
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+  color: var(--ink-dim);
+  font-size: 0.75rem;
+}
+
+.field input {
+  padding: 0.5rem 0.625rem;
+  background: var(--ground);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: 500 0.9375rem var(--mono);
+}
+
+.field input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button {
+  padding: 0.6875rem 1rem;
+  background: var(--accent);
+  color: #15181b;
+  border: 0;
+  border-radius: var(--radius);
+  font: 600 0.9375rem var(--sans);
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(1.08); }
+button:disabled { opacity: 0.55; cursor: progress; }
+
+.note {
+  margin: 0;
+  min-height: 1.2em;
+  color: var(--ink-dim);
+  font-size: 0.8125rem;
+}
+
+.note[data-kind="error"] { color: #e68a7a; }
+
+/* --- ranking ------------------------------------------------------------- */
+
+.results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.results-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.timing { margin: 0; color: var(--ink-dim); font-family: var(--mono); font-size: 0.75rem; }
+
+.empty { color: var(--ink-dim); padding: 2.5rem 0; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 1.25rem 1rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plate { display: grid; gap: 0.5rem; }
+
+/* O número do rank fica fora da imagem: a imagem não é decorada, é o dado. */
+.plate-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink-dim);
+}
+
+.plate-rank { color: var(--accent); font-weight: 600; }
+
+.plate a {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.plate a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.plate img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+
+.plate-name {
+  font-size: 0.8125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A barra é a leitura rápida do escore; o número ao lado é a leitura exata. */
+.meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.meter-track { height: 3px; background: var(--line); border-radius: 2px; }
+.meter-fill { height: 100%; background: var(--accent); border-radius: 2px; }
+.meter-value { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-dim); }
+
+@media (max-width: 52rem) {
+  main { grid-template-columns: 1fr; }
+  .rail { position: static; }
+  .slot { aspect-ratio: 16 / 9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
