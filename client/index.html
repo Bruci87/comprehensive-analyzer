@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recuperação por imagem</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body data-approach="deep">
 
@@ -33,6 +33,18 @@
       </label>
     </fieldset>
 
+    <fieldset>
+      <legend>Métrica (FAISS)</legend>
+      <label class="pick">
+        <input type="radio" name="metric" value="cosine" checked>
+        <span>Cosseno<small>IndexFlatIP + norma L2</small></span>
+      </label>
+      <label class="pick">
+        <input type="radio" name="metric" value="l2">
+        <span>Distância L2<small>IndexFlatL2 euclidiana</small></span>
+      </label>
+    </fieldset>
+
     <label class="field">
       Resultados
       <input type="number" id="k" name="k" value="10" min="1" max="100" step="1">
@@ -52,6 +64,6 @@
   </section>
 </main>
 
-<script src="app.js"></script>
+<script src="./app.js?v=2"></script>
 </body>
 </html>

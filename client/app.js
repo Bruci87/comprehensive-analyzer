@@ -20,9 +20,17 @@ const timing = document.getElementById("timing");
 const resultsTitle = document.getElementById("resultsTitle");
 
 const APPROACH_LABEL = { traditional: "tradicional", deep: "profunda" };
+const METRIC_LABEL = { cosine: "cosseno", l2: "distância L2" };
+
+let currentPreviewUrl = null;
 
 function currentApproach() {
   return form.querySelector('input[name="approach"]:checked').value;
+}
+
+function currentMetric() {
+  const checked = form.querySelector('input[name="metric"]:checked');
+  return checked ? checked.value : "cosine";
 }
 
 function say(message, kind) {
@@ -42,7 +50,7 @@ async function loadStats() {
     if (!response.ok) throw new Error(String(response.status));
     const data = await response.json();
     const parts = [`${data.n_images} imagens`, `FAISS ${data.faiss_version}`];
-    for (const [name, info] of Object.entries(data.approaches)) {
+    for (const [name, info] of Object.entries(data.approaches || {})) {
       const flag = info.stale ? " obsoleto" : "";
       parts.push(`${APPROACH_LABEL[name] || name} ${info.dim}d ${info.index_type}${flag}`);
     }
@@ -56,7 +64,11 @@ async function loadStats() {
 
 function showSelection(selected) {
   if (!selected) return;
-  preview.src = URL.createObjectURL(selected);
+  if (currentPreviewUrl) {
+    URL.revokeObjectURL(currentPreviewUrl);
+  }
+  currentPreviewUrl = URL.createObjectURL(selected);
+  preview.src = currentPreviewUrl;
   preview.hidden = false;
   slotHint.textContent = selected.name;
   say("");
@@ -128,17 +140,24 @@ function plate(result, approach) {
   name.textContent = result.filename;
   name.title = result.filename;
 
+  const numericScore = typeof result.score === "number" && Number.isFinite(result.score)
+    ? result.score
+    : 0;
+
   const meter = document.createElement("div");
   meter.className = "meter";
   const track = document.createElement("div");
   track.className = "meter-track";
   const fill = document.createElement("div");
   fill.className = "meter-fill";
-  fill.style.width = `${Math.max(0, Math.min(1, result.score)) * 100}%`;
+  fill.style.width = `${Math.max(0, Math.min(1, numericScore)) * 100}%`;
   track.append(fill);
   const value = document.createElement("span");
   value.className = "meter-value";
-  value.textContent = result.score.toFixed(3);
+  value.textContent = numericScore.toFixed(3);
+  if (typeof result.distance === "number" && Number.isFinite(result.distance)) {
+    meter.title = `score=${numericScore.toFixed(4)} | distância=${result.distance.toFixed(4)}`;
+  }
   meter.append(track, value);
 
   item.append(top, link, name, meter);
@@ -147,14 +166,19 @@ function plate(result, approach) {
 
 function render(data) {
   grid.replaceChildren();
+  const results = Array.isArray(data.results) ? data.results : [];
   const approach = data.approach;
-  for (const result of data.results) {
+  const metricLabel = METRIC_LABEL[data.metric] || data.metric || "cosseno";
+  for (const result of results) {
     grid.append(plate(result, approach));
   }
-  resultsTitle.textContent = `Ranking — abordagem ${APPROACH_LABEL[approach] || approach}`;
-  timing.textContent = `${data.results.length} de ${data.k} pedidos   ${data.elapsed_ms.toFixed(1)} ms`;
-  empty.hidden = data.results.length > 0;
-  empty.textContent = data.results.length
+  resultsTitle.textContent = `Ranking — abordagem ${APPROACH_LABEL[approach] || approach} · ${metricLabel}`;
+  const elapsed = typeof data.elapsed_ms === "number" && Number.isFinite(data.elapsed_ms)
+    ? `${data.elapsed_ms.toFixed(1)} ms`
+    : "";
+  timing.textContent = `${results.length} de ${data.k} pedidos   ${elapsed}`.trim();
+  empty.hidden = results.length > 0;
+  empty.textContent = results.length
     ? ""
     : "Nenhuma imagem recuperada. A coleção pode estar vazia: indexe imagens antes de consultar.";
 }
@@ -170,15 +194,30 @@ form.addEventListener("submit", async (event) => {
   const body = new FormData();
   body.append("image", selected);
   body.append("approach", currentApproach());
+  body.append("metric", currentMetric());
   body.append("k", kInput.value);
 
   go.disabled = true;
   say("Buscando…");
   try {
     const response = await fetch("/search", { method: "POST", body });
-    const data = await response.json();
+    const rawText = await response.text();
+    let data = null;
+    try {
+      data = rawText ? JSON.parse(rawText) : null;
+    } catch {
+      data = null;
+    }
+
     if (!response.ok) {
-      say(data.detail || `A consulta falhou (HTTP ${response.status}).`, "error");
+      const detail = data && data.detail
+        ? data.detail
+        : `A consulta falhou (HTTP ${response.status}).`;
+      say(detail, "error");
+      return;
+    }
+    if (!data) {
+      say("Resposta vazia ou inválida do servidor.", "error");
       return;
     }
     render(data);

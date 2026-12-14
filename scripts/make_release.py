@@ -11,9 +11,9 @@ from pathlib import Path
 
 EXCLUDED_PREFIXES = (
     "data/collection/", "data/raw/", "data/thumbs/", "data/index/", "data/experiment/",
-    ".git/", ".superpowers/", ".pytest_cache/", "docs/superpowers/",
+    ".git/", ".superpowers/", ".pytest_cache/", "docs/superpowers/", ".venv/", "venv/",
 )
-EXCLUDED_SUFFIXES = (".faiss", ".pyc", ".db")
+EXCLUDED_SUFFIXES = (".faiss", ".index", ".npy", ".pyc", ".db")
 EXCLUDED_NAMES = {".gitignore"}
 
 

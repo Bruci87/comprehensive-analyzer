@@ -28,6 +28,7 @@ from server.context import Context
 from server.ingest import decode_image
 
 Approach = Literal["traditional", "deep"]
+Metric = Literal["cosine", "l2"]
 
 METRIC_FIELDS = (
     "request_id", "route", "approach", "k", "n_results",
@@ -174,6 +175,7 @@ def create_app(root: str | Path | None = None, deep_extractor=None,
         image: UploadFile,
         approach: Annotated[Approach, Form()] = "deep",
         k: Annotated[int, Form(gt=0, le=1000)] = 10,
+        metric: Annotated[Metric, Form()] = "cosine",
     ):
         ctx: Context = request.app.state.ctx
         ctx.require_fresh(approach)
@@ -185,7 +187,9 @@ def create_app(root: str | Path | None = None, deep_extractor=None,
         with phase("extract"):
             query = ctx.ingest.featurize(decoded, approach)
         with phase("search"):
-            ids, scores = ctx.indices[approach].search(query.reshape(1, -1), k)
+            ids, scores, distances = ctx.indices[approach].search_metric(
+                query.reshape(1, -1), k, metric=metric
+            )
         with phase("join"):
             rows = ctx.repo.get_by_ids(ids)
 
@@ -198,15 +202,19 @@ def create_app(root: str | Path | None = None, deep_extractor=None,
                     "filename": by_id[image_id]["filename"],
                     "label": by_id[image_id]["label"],
                     "score": float(score),
+                    "distance": float(distance),
                     "thumb_url": f"/images/{image_id}/thumb",
                 }
-                for rank, (image_id, score) in enumerate(zip(ids, scores), start=1)
+                for rank, (image_id, score, distance) in enumerate(
+                    zip(ids, scores, distances), start=1
+                )
                 if image_id in by_id
             ]
 
         note(approach=approach, k=k, n_results=len(results))
         return {
             "approach": approach,
+            "metric": metric,
             "k": k,
             "elapsed_ms": (time.perf_counter() - started) * 1000.0,
             "results": results,

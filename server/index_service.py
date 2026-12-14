@@ -16,6 +16,8 @@ from pathlib import Path
 import faiss
 import numpy as np
 
+from retrieval_engine import VALID_METRICS, _prepare_matrix
+
 INDEX_TYPES = ("IndexFlatIP", "IndexIVFFlat", "IndexHNSWFlat")
 
 HNSW_M = 32
@@ -60,6 +62,7 @@ class IndexService:
         self.n_hint = int(n_hint)
         self.dimension_mismatch: int | None = None
         self._index: faiss.Index | None = None
+        self._l2_cache: tuple[int, faiss.Index] | None = None
         # O IVF precisa de pelo menos `nlist` pontos para treinar, e a ingestao
         # entrega um vetor por chamada. Os primeiros vetores ficam aqui ate dar
         # para treinar; qualquer leitura do indice esvazia o buffer antes.
@@ -148,6 +151,52 @@ class IndexService:
         pairs.sort(key=lambda p: p[1], reverse=True)
         return [p[0] for p in pairs], [p[1] for p in pairs]
 
+    def search_metric(
+        self,
+        query: np.ndarray,
+        k: int,
+        metric: str = "cosine",
+    ) -> tuple[list[int], list[float], list[float]]:
+        """Busca suportando 'cosine' (IndexFlatIP) ou 'l2' (IndexFlatL2)."""
+        if metric not in VALID_METRICS:
+            raise ValueError(f"métrica desconhecida: {metric!r}; use uma de {VALID_METRICS}")
+        if metric == "cosine":
+            ids, scores = self.search(query, k)
+            distances = [float(max(0.0, 1.0 - s)) for s in scores]
+            return ids, scores, distances
+
+        q = _prepare_matrix(query, expected_dim=self.dim, normalize=False)
+        self._flush()
+        if self._index is None or self._index.ntotal == 0:
+            return [], [], []
+
+        ntotal = int(self._index.ntotal)
+        if self.index_type != "IndexFlatIP":
+            ids, cos_scores = self.search(q, k)
+            distances = [float(math.sqrt(max(0.0, 2.0 - 2.0 * s))) for s in cos_scores]
+            scores = [float(1.0 / (1.0 + d)) for d in distances]
+            return ids, scores, distances
+
+        if self._l2_cache is None or self._l2_cache[0] != ntotal:
+            base = faiss.downcast_index(self._index.index)
+            vecs = np.ascontiguousarray(base.reconstruct_n(0, ntotal), dtype=np.float32)
+            id_map = faiss.vector_to_array(self._index.id_map).astype(np.int64, copy=False)
+            l2_idx = faiss.IndexIDMap2(faiss.IndexFlatL2(self.dim))
+            l2_idx.add_with_ids(vecs, id_map)
+            self._l2_cache = (ntotal, l2_idx)
+
+        _, l2_idx = self._l2_cache
+        raw_sq, raw_ids = l2_idx.search(q, min(k, ntotal))
+        triples = []
+        for image_id, d_sq in zip(raw_ids[0].tolist(), raw_sq[0].tolist()):
+            if image_id == -1:
+                continue
+            dist = float(math.sqrt(max(0.0, float(d_sq))))
+            score = float(1.0 / (1.0 + dist))
+            triples.append((int(image_id), score, dist))
+        triples.sort(key=lambda item: (-item[1], item[2]))
+        return [t[0] for t in triples], [t[1] for t in triples], [t[2] for t in triples]
+
     def save(self) -> None:
         self._flush()
         if self._index is None:
@@ -189,5 +238,6 @@ class IndexService:
     def reset(self) -> None:
         self._pending = []
         self._index = None
+        self._l2_cache = None
         if self.path.exists():
             self.path.unlink()
