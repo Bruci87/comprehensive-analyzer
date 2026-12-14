@@ -1,7 +1,7 @@
 #RELATORIOS:
-Silvio G. Bruciaferro [https://docs.google.com/document/d/1sXXD-3tJcDh1Ree0CvqvwFA9IUyV3rk_SevBw7aIItU/edit?usp=sharing]
-Kayron Nilton da S. Gomes: [https://1drv.ms/w/c/0513cf7844b2b81a/IQB-i_dlUpifTrEK2YBmcdNRAbULTMJDjDZqKDKYCbQP--4?e=XWzlDA] 
-Slide: [https://docs.google.com/presentation/d/1A7_n29umIUq2sZXsM86m0luD8kg8TvuTAD6lzd8i_Zg/edit?usp=sharing]
+Silvio G. Bruciaferro [https://docs.google.com/document/d/1sXXD-3tJcDh1Ree0CvqvwFA9IUyV3rk_SevBw7aIItU/edit?usp=sharing]<br>
+Kayron Nilton da S. Gomes: [https://1drv.ms/w/c/0513cf7844b2b81a/IQB-i_dlUpifTrEK2YBmcdNRAbULTMJDjDZqKDKYCbQP--4?e=XWzlDA] <rb>
+Slide: [https://docs.google.com/presentation/d/1A7_n29umIUq2sZXsM86m0luD8kg8TvuTAD6lzd8i_Zg/edit?usp=sharing]<br>
 
 # Recuperação de Informação por Imagem
 
