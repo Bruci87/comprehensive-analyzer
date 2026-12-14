@@ -1,3 +1,6 @@
+#RELATORIOS:
+Silvio G. Bruciaferro [https://docs.google.com/document/d/1sXXD-3tJcDh1Ree0CvqvwFA9IUyV3rk_SevBw7aIItU/edit?usp=sharing]
+
 # Recuperação de Informação por Imagem
 
 Sistema cliente-servidor de recuperação de imagens por similaridade visual. O usuário
