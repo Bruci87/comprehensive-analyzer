@@ -1,3 +1,10 @@
+# Link dos slides e relatório:
+Slide: https://docs.google.com/presentation/d/1A7_n29umIUq2sZXsM86m0luD8kg8TvuTAD6lzd8i_Zg/edit?usp=sharing
+Relatorio Silvio G. Bruciaferro: https://docs.google.com/document/d/1sXXD-3tJcDh1Ree0CvqvwFA9IUyV3rk_SevBw7aIItU/edit?usp=sharing
+Relatorio Kayron Nilton da S. Gomes: https://onedrive.live.com/:w:/g/personal/0513cf7844b2b81a/IQB-i_dlUpifTrEK2YBmcdNRAbULTMJDjDZqKDKYCbQP--4?rtime=hvF1E0xa30g&redeem=aHR0cHM6Ly8xZHJ2Lm1zL3cvYy8wNTEzY2Y3ODQ0YjJiODFhL0lRQi1pX2RsVXBpZlRyRUsyWUJtY2ROUkFiVUxUTUpEakRacUtES1lDYlFQLS00P2U9WFd6bERB
+Relatório Gustavo José A. Guedes: https://docs.google.com/document/d/1c2hF_50vq8b5yUvmCqzfO758GW9ICQtkbAZirRAFYkM/edit?tab=t.0
+
+
 # Recuperação de Informação por Imagem
 
 Sistema cliente-servidor de recuperação de imagens por similaridade visual. O usuário
